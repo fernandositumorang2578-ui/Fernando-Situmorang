@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Rekap SPP Sekolah</title>
+    <style>
+        *{box-sizing:border-box;font-family:'Segoe UI',sans-serif;margin:0;padding:0}
+        body{
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height:100vh;
+            padding:30px 15px;
+        }
+        .container{
+            max-width:950px;
+            margin:0 auto;
+            background:white;
+            padding:35px;
+            border-radius:20px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.25);
+        }
+        .header-sekolah{
+            text-align:center;
+            margin-bottom:30px;
+        }
+        .logo-sekolah{
+            width:120px;
+            height:120px;
+            border-radius:50%;
+            border:4px solid #6d1010;
+            margin:0 auto 15px;
+            display:block;
+            object-fit:cover;
+        }
+        h1{
+            color:#581b1b;
+            font-size:28px;
+            margin-bottom:5px;
+        }
+        h2{
+            color:#555;
+            font-size:20px;
+            margin-bottom:25px;
+        }
+        .login-box{
+            max-width:420px;
+            margin:0 auto;
+            padding:30px;
+            border-radius:16px;
+            background:#f8f9ff;
+            box-shadow:0 4px 15px rgba(0,0,0,0.1);
+        }
+        input,select,button{
+            width:100%;
+            padding:14px;
+            margin:10px 0;
+            border:1px solid #ddd;
+            border-radius:10px;
+            font-size:16px;
+        }
+        input:focus,select:focus{
+            outline:none;
+            border-color:#a01414;
+            box-shadow:0 0 8px rgba(102,126,234,0.3);
+        }
+        button{
+            background: linear-gradient(135deg, #501919 0%, #764ba2 100%);
+            color:white;
+            border:none;
+            cursor:pointer;
+            font-weight:bold;
+            transition:0.3s;
+        }
+        button:hover{
+            transform:translateY(-2px);
+            box-shadow:0 6px 18px rgba(102,126,234,0.4);
+        }
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin:25px 0;
+            border-radius:12px;
+            overflow:hidden;
+        }
+        th,td{
+            padding:14px;
+            text-align:left;
+        }
+        th{
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color:white;
+        }
+        td{
+            background:#f8f9ff;
+            border-bottom:1px solid #e5e7eb;
+        }
+        .hidden{display:none}
+        .logout{
+            background:#ef4444 !important;
+            width:auto;
+            padding:10px 20px;
+            float:right;
+            margin-bottom:15px;
+        }
+        .clear{clear:both}
+        .status-sudah{
+            color:#16a34a;
+            font-weight:bold;
+        }
+        .status-belum{
+            color:#dc2626;
+            font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER DENGAN LOGO SEKOLAH -->
+        <div class="header-sekolah">
+            <img src="sekolah.png" alt="Logo Sekolah" class="logo-sekolah">
+            <h1>APLIKASI REKAP PEMBAYARAN SPP</h1>
+            <h2>Nama Sekolah: SMA Negeri Contoh</h2>
+        </div>
+        <div class="clear"></div>
+
+        <!-- HALAMAN LOGIN -->
+        <div id="halamanLogin" class="login-box">
+            <h2 style="text-align:center">Silakan Login</h2>
+            <input type="text" id="username" placeholder="Masukkan Username">
+            <input type="password" id="password" placeholder="Masukkan Password">
+            <select id="level">
+                <option value="">-- Pilih Level Pengguna --</option>
+                <option value="admin">Admin Sekolah</option>
+                <option value="guru">Guru / Wali Kelas</option>
+                <option value="murid">Murid / Siswa</option>
+            </select>
+            <button onclick="login()">Masuk ke Sistem</button>
+        </div>
+
+        <!-- HALAMAN ADMIN -->
+        <div id="halamanAdmin" class="hidden">
+            <button class="logout" onclick="logout()">Logout</button>
+            <div class="clear"></div>
+            <h2>📋 Panel Admin - Tambah & Kelola Data SPP</h2>
+            <input type="text" id="namaMurid" placeholder="Nama Lengkap Murid">
+            <input type="text" id="kelas" placeholder="Contoh: XII IPA 1">
+            <input type="number" id="jumlahSPP" placeholder="Jumlah Pembayaran SPP (Rp)">
+            <select id="statusBayar">
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="Sudah Bayar">Sudah Bayar</option>
+            </select>
+            <button onclick="tambahSPP()">💾 Simpan Data SPP</button>
+            <h3>📊 Data Semua Pembayaran SPP</h3>
+            <table>
+                <thead>
+                    <tr><th>Nama Murid</th><th>Kelas</th><th>Jumlah SPP</th><th>Status</th></tr>
+                </thead>
+                <tbody id="tabelSPP"></tbody>
+            </table>
+        </div>
+
+        <!-- HALAMAN GURU -->
+        <div id="halamanGuru" class="hidden">
+            <button class="logout" onclick="logout()">Logout</button>
+            <div class="clear"></div>
+            <h2>👨‍🏫 Panel Guru - Lihat Pembayaran SPP Siswa</h2>
+            <table>
+                <thead>
+                    <tr><th>Nama Murid</th><th>Kelas</th><th>Jumlah SPP</th><th>Status</th></tr>
+                </thead>
+                <tbody id="tabelGuru"></tbody>
+            </table>
+        </div>
+
+        <!-- HALAMAN MURID -->
+        <div id="halamanMurid" class="hidden">
+            <button class="logout" onclick="logout()">Logout</button>
+            <div class="clear"></div>
+            <h2>👩‍🎓 Panel Murid - Status Pembayaran SPP Saya</h2>
+            <table>
+                <thead>
+                    <tr><th>Nama</th><th>Kelas</th><th>Jumlah SPP</th><th>Status</th></tr>
+                </thead>
+                <tbody id="tabelMurid"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const dataUser = {
+            admin: {username:"admin",password:"admin123"},
+            guru: {username:"guru",password:"guru123"},
+            murid: {username:"murid",password:"murid123"}
+        };
+
+        let dataSPP = JSON.parse(localStorage.getItem("dataSPP")) || [];
+
+        function login(){
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+            const level = document.getElementById("level").value;
+
+            if(dataUser[level].username === user && dataUser[level].password === pass){
+                document.getElementById("halamanLogin").classList.add("hidden");
+                if(level === "admin"){
+                    document.getElementById("halamanAdmin").classList.remove("hidden");
+                    tampilkanTabelAdmin();
+                }else if(level === "guru"){
+                    document.getElementById("halamanGuru").classList.remove("hidden");
+                    tampilkanTabelGuru();
+                }else if(level === "murid"){
+                    document.getElementById("halamanMurid").classList.remove("hidden");
+                    tampilkanTabelMurid();
+                }
+            }else{
+                alert("❌ Username atau Password salah!");
+            }
+        }
+
+        function logout(){
+            document.getElementById("halamanLogin").classList.remove("hidden");
+            document.getElementById("halamanAdmin").classList.add("hidden");
+            document.getElementById("halamanGuru").classList.add("hidden");
+            document.getElementById("halamanMurid").classList.add("hidden");
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            document.getElementById("level").value = "";
+        }
+
+        function tambahSPP(){
+            const nama = document.getElementById("namaMurid").value;
+            const kelas = document.getElementById("kelas").value;
+            const jumlah = document.getElementById("jumlahSPP").value;
+            const status = document.getElementById("statusBayar").value;
+
+            if(!nama || !kelas || !jumlah){
+                alert("⚠️ Lengkapi semua data!");
+                return;
+            }
+
+            dataSPP.push({nama,kelas,jumlah,status});
+            localStorage.setItem("dataSPP", JSON.stringify(dataSPP));
+            tampilkanTabelAdmin();
+            alert("✅ Data SPP berhasil ditambahkan!");
+        }
+
+        function tampilkanTabelAdmin(){
+            let html = "";
+            dataSPP.forEach(item=>{
+                let kelasStatus = item.status === "Sudah Bayar" ? "status-sudah" : "status-belum";
+                html += `<tr>
+                    <td>${item.nama}</td>
+                    <td>${item.kelas}</td>
+                    <td>Rp ${item.jumlah}</td>
+                    <td class="${kelasStatus}">${item.status}</td>
+                </tr>`;
+            })
+            document.getElementById("tabelSPP").innerHTML = html;
+        }
+
+        function tampilkanTabelGuru(){
+            let html = "";
+            dataSPP.forEach(item=>{
+                let kelasStatus = item.status === "Sudah Bayar" ? "status-sudah" : "status-belum";
+                html += `<tr>
+                    <td>${item.nama}</td>
+                    <td>${item.kelas}</td>
+                    <td>Rp ${item.jumlah}</td>
+                    <td class="${kelasStatus}">${item.status}</td>
+                </tr>`;
+            })
+            document.getElementById("tabelGuru").innerHTML = html;
+        }
+
+        function tampilkanTabelMurid(){
+            let html = "";
+            if(dataSPP[0]){
+                let kelasStatus = dataSPP[0].status === "Sudah Bayar" ? "status-sudah" : "status-belum";
+                html += `<tr>
+                    <td>${dataSPP[0].nama}</td>
+                    <td>${dataSPP[0].kelas}</td>
+                    <td>Rp ${dataSPP[0].jumlah}</td>
+                    <td class="${kelasStatus}">${dataSPP[0].status}</td>
+                </tr>`;
+            }
+            document.getElementById("tabelMurid").innerHTML = html;
+        }
+    </script>
+</body>
+</html>
